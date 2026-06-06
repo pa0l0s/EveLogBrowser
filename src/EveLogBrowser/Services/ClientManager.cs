@@ -15,6 +15,7 @@ public sealed class ClientManager : IDisposable
     private volatile FileSystemWatcher? _dirWatcher;
 
     public event EventHandler<CombatTracker>? ClientAdded;
+    public event EventHandler<string>? LineReceived;
     public bool LogDirectoryExists => Directory.Exists(LogDirectory);
 
     public ClientManager()
@@ -86,13 +87,18 @@ public sealed class ClientManager : IDisposable
                 {
                     var parsed = LogParser.ParseLine(line);
                     if (parsed != null)
+                    {
                         tracker.ProcessLine(parsed);
+                        App.NotificationService.ProcessLine(parsed);
+                    }
+                    LineReceived?.Invoke(this, line);
                 }
             };
 
             watcher.NewLoginDetected += (_, _) =>
             {
-                // Auto-reset is handled at VM layer based on settings
+                if (App.Settings.AutoResetOnNewLogin)
+                    tracker.Reset();
             };
 
             watcher.Start();

@@ -19,5 +19,6 @@ public class MainViewModel
         Pilots   = new PilotsViewModel(App.ClientManager);
         Log      = new LogViewModel();
         Alerts   = new AlertsViewModel(App.NotificationService);
+        App.ClientManager.LineReceived += (_, line) => Log.AppendLine(line);
     }
 }
