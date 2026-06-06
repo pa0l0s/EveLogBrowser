@@ -1,0 +1,59 @@
+<!-- src/EveLogBrowser/Views/CombatView.xaml -->
+<UserControl x:Class="EveLogBrowser.Views.CombatView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:lvcskia="clr-namespace:LiveChartsCore.SkiaSharpView;assembly=LiveChartsCore.SkiaSharpView"
+             xmlns:ctrl="clr-namespace:EveLogBrowser.Controls">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- DPS Chart -->
+        <Border Grid.Row="0" Style="{StaticResource PanelBorder}">
+            <lvc:CartesianChart Series="{Binding Series}"
+                                AnimationsSpeed="00:00:00.150"
+                                Background="Transparent">
+                <lvc:CartesianChart.XAxes>
+                    <lvcskia:Axis LabelsPaint="{x:Null}" SeparatorsPaint="{x:Null}"/>
+                </lvc:CartesianChart.XAxes>
+                <lvc:CartesianChart.YAxes>
+                    <lvcskia:Axis LabelsPaint="{x:Null}" SeparatorsPaint="{x:Null}"/>
+                </lvc:CartesianChart.YAxes>
+            </lvc:CartesianChart>
+        </Border>
+
+        <!-- DEALT breakdown bar -->
+        <Border Grid.Row="1" Style="{StaticResource PanelBorder}" Margin="0,6,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="DEALT" Foreground="{StaticResource BrushDealt}"
+                           FontWeight="Bold" Width="48" VerticalAlignment="Center"/>
+                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0"
+                           Foreground="{StaticResource BrushText}">
+                    <Run Text="{Binding TotalDealt}"/>
+                    <Run Text=" dmg"/>
+                </TextBlock>
+                <ctrl:DamageBreakdownBar EM="{Binding DealtEM_Total}" Thermal="{Binding DealtThermal_Total}"
+                                         Kinetic="{Binding DealtKinetic_Total}" Explosive="{Binding DealtExplosive_Total}"/>
+            </DockPanel>
+        </Border>
+
+        <!-- TAKEN breakdown bar -->
+        <Border Grid.Row="2" Style="{StaticResource PanelBorder}" Margin="0,4,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="TAKEN" Foreground="{StaticResource BrushTaken}"
+                           FontWeight="Bold" Width="48" VerticalAlignment="Center"/>
+                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0"
+                           Foreground="{StaticResource BrushText}">
+                    <Run Text="{Binding TotalTaken}"/>
+                    <Run Text=" dmg"/>
+                </TextBlock>
+                <ctrl:DamageBreakdownBar EM="{Binding TakenEM_Total}" Thermal="{Binding TakenThermal_Total}"
+                                         Kinetic="{Binding TakenKinetic_Total}" Explosive="{Binding TakenExplosive_Total}"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>
