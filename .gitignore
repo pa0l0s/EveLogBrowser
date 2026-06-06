@@ -27,6 +27,9 @@ bld/
 [Ll]og/
 [Ll]ogs/
 
+## Tools
+.superpowers/
+
 ## OS
 .DS_Store
 Thumbs.db
