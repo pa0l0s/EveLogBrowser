@@ -27,11 +27,12 @@ public partial class PilotsViewModel
 
     private void RefreshList()
     {
-        if (_tracker == null) return;
+        var tracker = _tracker;
+        if (tracker == null) return;
         Application.Current.Dispatcher.BeginInvoke(() =>
         {
             Attackers.Clear();
-            foreach (var a in _tracker.GetAttackersSortedByDamage())
+            foreach (var a in tracker.GetAttackersSortedByDamage())
                 Attackers.Add(a);
         });
     }
