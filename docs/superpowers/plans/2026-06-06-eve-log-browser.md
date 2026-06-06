@@ -962,8 +962,6 @@ public class CombatTracker
             _dealt.Clear();
             _attackers.Clear();
         }
-        DealtPoints.Clear();
-        TakenPoints.Clear();
         SessionReset?.Invoke(this, EventArgs.Empty);
     }
 }
@@ -2221,7 +2219,8 @@ public partial class PilotsViewModel
         clientManager.ClientAdded += (_, tracker) =>
         {
             _tracker = tracker;
-            tracker.TakenPoints.CollectionChanged += (_, _) => RefreshList();
+            // TakenHit fires on background thread — RefreshList dispatches to UI thread internally
+            tracker.TakenHit += (_, _) => RefreshList();
             tracker.SessionReset += (_, _) =>
                 Application.Current.Dispatcher.InvokeAsync(Attackers.Clear);
         };
