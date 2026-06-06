@@ -1,0 +1,38 @@
+<!-- src/EveLogBrowser/Views/SettingsPanel.xaml -->
+<UserControl x:Class="EveLogBrowser.Views.SettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="260">
+    <Border Style="{StaticResource PanelBorder}" Background="{StaticResource BrushPanel}">
+        <StackPanel Margin="8">
+            <TextBlock Text="SETTINGS" FontWeight="Bold" Foreground="{StaticResource BrushAccent}" Margin="0,0,0,12"/>
+
+            <!-- Auto-reset toggle -->
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock Text="Auto-reset on new login" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                <CheckBox DockPanel.Dock="Right" IsChecked="{Binding AutoResetOnNewLogin}"
+                          HorizontalAlignment="Right"/>
+            </DockPanel>
+
+            <!-- Toast toggle -->
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock Text="Toast notifications" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                <CheckBox DockPanel.Dock="Right" IsChecked="{Binding ShowToastNotifications}"
+                          HorizontalAlignment="Right"/>
+            </DockPanel>
+
+            <!-- Toast duration -->
+            <TextBlock Text="{Binding ToastDurationSeconds, StringFormat='Toast duration: {0}s'}"
+                       Margin="0,0,0,4"
+                       IsEnabled="{Binding ShowToastNotifications}"/>
+            <Slider Minimum="2" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                    Value="{Binding ToastDurationSeconds}"
+                    IsEnabled="{Binding ShowToastNotifications}"
+                    Margin="0,0,0,16"/>
+
+            <!-- Save button -->
+            <Button Style="{StaticResource IconButton}" Content="Save settings" HorizontalAlignment="Stretch"
+                    Click="SaveButton_Click"/>
+        </StackPanel>
+    </Border>
+</UserControl>

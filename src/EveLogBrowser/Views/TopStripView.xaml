@@ -1,0 +1,60 @@
+<!-- src/EveLogBrowser/Views/TopStripView.xaml -->
+<UserControl x:Class="EveLogBrowser.Views.TopStripView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Height="40">
+    <Border Background="{StaticResource BrushPanel}"
+            BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,0,0,1"
+            Padding="8,0">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Character dropdown -->
+            <ComboBox Grid.Column="0" Width="160" Margin="0,0,8,0"
+                      ItemsSource="{Binding Characters}"
+                      SelectedItem="{Binding SelectedCharacter}"
+                      VerticalAlignment="Center"/>
+
+            <!-- System hyperlink -->
+            <Button Grid.Column="1" Style="{StaticResource IconButton}"
+                    Command="{Binding OpenDotlanCommand}" Margin="0,0,12,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="⬡ " Foreground="{StaticResource BrushAccent}"/>
+                    <TextBlock Text="{Binding CurrentSystem}" Foreground="{StaticResource BrushAccent}"/>
+                    <TextBlock Text=" ↗" Foreground="{StaticResource BrushAccent}" FontSize="9" VerticalAlignment="Top"/>
+                </StackPanel>
+            </Button>
+
+            <!-- Spacer -->
+            <Grid Grid.Column="2"/>
+
+            <!-- DPS readout -->
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                <TextBlock Text="DPS " Foreground="{StaticResource BrushText}"/>
+                <TextBlock Text="{Binding DealtDps}" Foreground="{StaticResource BrushDealt}" MinWidth="40"/>
+                <TextBlock Text=" / " Foreground="{StaticResource BrushText}"/>
+                <TextBlock Text="{Binding TakenDps}" Foreground="{StaticResource BrushTaken}" MinWidth="40"/>
+            </StackPanel>
+
+            <!-- Reset button -->
+            <Button Grid.Column="4" Style="{StaticResource IconButton}"
+                    Command="{Binding ResetCountersCommand}" Margin="0,0,6,0"
+                    ToolTip="Reset damage counters">
+                <TextBlock Text="↺ Reset"/>
+            </Button>
+
+            <!-- Gear / settings -->
+            <Button Grid.Column="5" Style="{StaticResource IconButton}"
+                    Command="{Binding ToggleSettingsCommand}" ToolTip="Settings">
+                <TextBlock Text="⚙"/>
+            </Button>
+        </Grid>
+    </Border>
+</UserControl>

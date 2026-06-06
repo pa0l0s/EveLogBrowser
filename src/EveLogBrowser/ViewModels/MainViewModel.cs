@@ -1,0 +1,23 @@
+// src/EveLogBrowser/ViewModels/MainViewModel.cs
+using EveLogBrowser.Services;
+
+namespace EveLogBrowser.ViewModels;
+
+public class MainViewModel
+{
+    public TopStripViewModel TopStrip { get; }
+    public CombatViewModel Combat { get; }
+    public PilotsViewModel Pilots { get; }
+    public LogViewModel Log { get; }
+    public AlertsViewModel Alerts { get; }
+    public SettingsViewModel Settings => App.Settings;
+
+    public MainViewModel()
+    {
+        TopStrip = new TopStripViewModel(App.Settings);
+        Combat   = new CombatViewModel(App.ClientManager);
+        Pilots   = new PilotsViewModel(App.ClientManager);
+        Log      = new LogViewModel(App.ClientManager);
+        Alerts   = new AlertsViewModel(App.NotificationService);
+    }
+}
