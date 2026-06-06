@@ -80,19 +80,35 @@ public sealed class LogWatcher : IDisposable
         using var stream = new FileStream(
             _filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 
-        if (stream.Length <= _lastPosition) return lines;
+        var available = stream.Length - _lastPosition;
+        if (available <= 0) return lines;
 
         stream.Seek(_lastPosition, SeekOrigin.Begin);
-        using var reader = new StreamReader(stream, _encoding, detectEncodingFromByteOrderMarks: false);
 
-        while (lines.Count < MaxLinesPerBatch)
+        // Read raw bytes and decode manually so we only advance past COMPLETE lines.
+        // StreamReader read-ahead can consume bytes from a partial line and leave
+        // _lastPosition pointing past the start of that line on the next poll.
+        var toRead = (int)Math.Min(available, MaxLinesPerBatch * 512L);
+        var buffer = new byte[toRead];
+        var bytesRead = stream.Read(buffer, 0, toRead);
+        if (bytesRead == 0) return lines;
+
+        var text = _encoding.GetString(buffer, 0, bytesRead);
+
+        var lastNewline = text.LastIndexOf('\n');
+        if (lastNewline < 0) return lines; // partial line only — wait for newline
+
+        var completeText = text[..(lastNewline + 1)];
+        _lastPosition += _encoding.GetByteCount(completeText);
+
+        foreach (var rawLine in completeText.Split('\n'))
         {
-            var line = reader.ReadLine();
-            if (line == null) break;
-            lines.Add(line);
+            var trimmed = rawLine.TrimEnd('\r');
+            if (!string.IsNullOrWhiteSpace(trimmed))
+                lines.Add(trimmed);
+            if (lines.Count >= MaxLinesPerBatch) break;
         }
 
-        _lastPosition = stream.Position;
         return lines;
     }
 
