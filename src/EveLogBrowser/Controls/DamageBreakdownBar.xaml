@@ -1,0 +1,27 @@
+<UserControl x:Class="EveLogBrowser.Controls.DamageBreakdownBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <StackPanel>
+        <!-- Stacked bar -->
+        <Grid Height="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{Binding EMProportion, ElementName=Root}"/>
+                <ColumnDefinition Width="{Binding ThermalProportion, ElementName=Root}"/>
+                <ColumnDefinition Width="{Binding KineticProportion, ElementName=Root}"/>
+                <ColumnDefinition Width="{Binding ExplosiveProportion, ElementName=Root}"/>
+            </Grid.ColumnDefinitions>
+            <Rectangle Grid.Column="0" Fill="{StaticResource BrushEM}"/>
+            <Rectangle Grid.Column="1" Fill="{StaticResource BrushThermal}"/>
+            <Rectangle Grid.Column="2" Fill="{StaticResource BrushKinetic}"/>
+            <Rectangle Grid.Column="3" Fill="{StaticResource BrushExplosive}"/>
+        </Grid>
+        <!-- Labels -->
+        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+            <TextBlock Text="{Binding EMLabel,     ElementName=Root}" Foreground="{StaticResource BrushEM}"      FontSize="9" Margin="0,0,6,0"/>
+            <TextBlock Text="{Binding ThermalLabel, ElementName=Root}" Foreground="{StaticResource BrushThermal}" FontSize="9" Margin="0,0,6,0"/>
+            <TextBlock Text="{Binding KineticLabel, ElementName=Root}" Foreground="{StaticResource BrushKinetic}" FontSize="9" Margin="0,0,6,0"/>
+            <TextBlock Text="{Binding ExplosiveLabel,ElementName=Root}" Foreground="{StaticResource BrushExplosive}" FontSize="9"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>
