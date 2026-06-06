@@ -16,7 +16,7 @@ public class AlertsViewModel
     {
         notificationService.AlertRaised += (_, notification) =>
         {
-            Application.Current.Dispatcher.InvokeAsync(() =>
+            Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 Alerts.Insert(0, notification);
                 ToastRequested?.Invoke(this, notification);

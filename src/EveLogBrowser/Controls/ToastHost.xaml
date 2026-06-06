@@ -10,7 +10,7 @@
                 <Border Background="#dd1a2233" BorderBrush="{StaticResource BrushAccent}"
                         BorderThickness="1" CornerRadius="4" Padding="10,6" Margin="0,4,0,0" MaxWidth="320">
                     <StackPanel>
-                        <TextBlock Text="{Binding Timestamp, StringFormat='HH:mm:ss'}"
+                        <TextBlock Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}"
                                    Foreground="{StaticResource BrushAccent}" FontSize="9"/>
                         <TextBlock Text="{Binding Message}" Foreground="{StaticResource BrushText}"
                                    TextWrapping="Wrap"/>
