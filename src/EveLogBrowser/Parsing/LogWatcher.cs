@@ -10,6 +10,7 @@ public sealed class LogWatcher : IDisposable
     private readonly object _lock = new();
     private FileSystemWatcher? _watcher;
     private long _lastPosition;
+    private Encoding _encoding = Encoding.UTF8;
     private const int MaxLinesPerBatch = 100;
 
     public event EventHandler<IReadOnlyList<string>>? LinesReceived;
@@ -27,9 +28,12 @@ public sealed class LogWatcher : IDisposable
         _watcher?.Dispose();
         _watcher = null;
 
-        // Seek to end so we only read new lines (not entire history)
+        // Detect encoding from BOM, then seek to end for live-tail
         if (File.Exists(_filePath))
+        {
+            _encoding = DetectEncoding(_filePath);
             _lastPosition = new FileInfo(_filePath).Length;
+        }
 
         var dir = Path.GetDirectoryName(_filePath)!;
         var filename = Path.GetFileName(_filePath);
@@ -70,17 +74,7 @@ public sealed class LogWatcher : IDisposable
             _filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         stream.Seek(_lastPosition, SeekOrigin.Begin);
 
-        // Detect encoding: UTF-16 LE BOM = FF FE
-        Encoding encoding = Encoding.UTF8;
-        if (_lastPosition == 0)
-        {
-            var bom = new byte[2];
-            if (stream.Read(bom, 0, 2) == 2 && bom[0] == 0xFF && bom[1] == 0xFE)
-                encoding = Encoding.Unicode;
-            stream.Seek(_lastPosition, SeekOrigin.Begin);
-        }
-
-        using var reader = new StreamReader(stream, encoding, detectEncodingFromByteOrderMarks: false);
+        using var reader = new StreamReader(stream, _encoding, detectEncodingFromByteOrderMarks: false);
 
         while (lines.Count < MaxLinesPerBatch)
         {
@@ -91,6 +85,15 @@ public sealed class LogWatcher : IDisposable
 
         _lastPosition = stream.Position;
         return lines;
+    }
+
+    private static Encoding DetectEncoding(string filePath)
+    {
+        using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        var bom = new byte[2];
+        if (stream.Read(bom, 0, 2) == 2 && bom[0] == 0xFF && bom[1] == 0xFE)
+            return Encoding.Unicode;
+        return Encoding.UTF8;
     }
 
     public void Dispose()
