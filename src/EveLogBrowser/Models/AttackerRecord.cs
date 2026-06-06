@@ -1,8 +1,9 @@
-// src/EveLogBrowser/Models/AttackerRecord.cs
 namespace EveLogBrowser.Models;
 
 public class AttackerRecord
 {
+    private readonly object _lock = new();
+
     public string Name { get; }
     public int TotalDamage { get; private set; }
     public Dictionary<DamageType, int> ByType { get; } = new();
@@ -17,7 +18,10 @@ public class AttackerRecord
 
     public void AddHit(int amount, DamageType type)
     {
-        TotalDamage += amount;
-        ByType[type] = ByType.GetValueOrDefault(type) + amount;
+        lock (_lock)
+        {
+            TotalDamage += amount;
+            ByType[type] = ByType.GetValueOrDefault(type) + amount;
+        }
     }
 }
