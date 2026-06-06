@@ -1,10 +1,26 @@
 // src/EveLogBrowser/ViewModels/AlertsViewModel.cs
-// STUB — full implementation in Task 11
+using System.Collections.ObjectModel;
+using System.Windows;
+using EveLogBrowser.Models;
 using EveLogBrowser.Services;
 
 namespace EveLogBrowser.ViewModels;
 
 public class AlertsViewModel
 {
-    public AlertsViewModel(NotificationService ns) { }
+    public ObservableCollection<NotificationLine> Alerts { get; } = new();
+
+    public event EventHandler<NotificationLine>? ToastRequested;
+
+    public AlertsViewModel(NotificationService notificationService)
+    {
+        notificationService.AlertRaised += (_, notification) =>
+        {
+            Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                Alerts.Insert(0, notification);
+                ToastRequested?.Invoke(this, notification);
+            });
+        };
+    }
 }
