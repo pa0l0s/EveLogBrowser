@@ -72,27 +72,9 @@ public static class LogParser
 
     private static DamageType ExtractDamageType(string moduleName)
     {
-        var lower = moduleName.ToLowerInvariant();
-        // EM: Mjolnir, EMP, Plasma, Gamma, Electron
-        if (lower.Contains("mjolnir") || lower.Contains("emp") ||
-            lower.Contains("plasma") || lower.Contains("gamma") ||
-            lower.Contains("electron") || lower.Contains(" em ") ||
-            lower.StartsWith("em "))
-            return DamageType.EM;
-        // Thermal: Inferno, Hellfire, Conflagration
-        if (lower.Contains("inferno") || lower.Contains("hellfire") ||
-            lower.Contains("conflagr") || lower.Contains("thermal"))
-            return DamageType.Thermal;
-        // Kinetic: Scourge, Thunderbolt, Barrage, Phased Plasma
-        if (lower.Contains("scourge") || lower.Contains("thunderbolt") ||
-            lower.Contains("barrage") || lower.Contains("kinetic"))
-            return DamageType.Kinetic;
-        // Explosive: Nova, Tremor, Quake, Hail
-        if (lower.Contains("nova") || lower.Contains("tremor") ||
-            lower.Contains("quake") || lower.Contains("hail") ||
-            lower.Contains("explos"))
-            return DamageType.Explosive;
-
+        // Damage type detection from module/ammo names is not yet implemented.
+        // EVE Online logs do not encode damage type directly; a full ammo/drone
+        // lookup table would be required. Return Unknown until that is added.
         return DamageType.Unknown;
     }
 }

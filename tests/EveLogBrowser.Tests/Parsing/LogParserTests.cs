@@ -24,7 +24,7 @@ public class LogParserTests
                 new DateTime(2024, 1, 15, 18, 22, 33),
                 "Guristas Cruiser",
                 120,
-                DamageType.Kinetic));
+                DamageType.Unknown));
     }
 
     [Fact]
@@ -38,31 +38,31 @@ public class LogParserTests
                 "Caldari Navy Scourge Heavy Missile",
                 "Guristas Frigate",
                 450,
-                DamageType.Kinetic));
+                DamageType.Unknown));
     }
 
     [Fact]
-    public void ParseLine_DamageTaken_EmModule_ReturnsEM()
+    public void ParseLine_DamageTaken_EmModule_ReturnsUnknown()
     {
         var line = "[ 2024.01.15 18:22:33 ] (combat) 80 from Guristas - Mjolnir Torpedo";
         var result = (DamageTakenLine)LogParser.ParseLine(line)!;
-        result.DamageType.Should().Be(DamageType.EM);
+        result.DamageType.Should().Be(DamageType.Unknown);
     }
 
     [Fact]
-    public void ParseLine_DamageTaken_ThermalModule_ReturnsThermal()
+    public void ParseLine_DamageTaken_ThermalModule_ReturnsUnknown()
     {
         var line = "[ 2024.01.15 18:22:33 ] (combat) 90 from Rat - Inferno Heavy Missile";
         var result = (DamageTakenLine)LogParser.ParseLine(line)!;
-        result.DamageType.Should().Be(DamageType.Thermal);
+        result.DamageType.Should().Be(DamageType.Unknown);
     }
 
     [Fact]
-    public void ParseLine_DamageTaken_ExplosiveModule_ReturnsExplosive()
+    public void ParseLine_DamageTaken_ExplosiveModule_ReturnsUnknown()
     {
         var line = "[ 2024.01.15 18:22:33 ] (combat) 90 from Rat - Nova Torpedo";
         var result = (DamageTakenLine)LogParser.ParseLine(line)!;
-        result.DamageType.Should().Be(DamageType.Explosive);
+        result.DamageType.Should().Be(DamageType.Unknown);
     }
 
     [Fact]

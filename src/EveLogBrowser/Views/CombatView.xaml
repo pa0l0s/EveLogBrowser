@@ -21,7 +21,7 @@
                     <lvcskia:Axis LabelsPaint="{x:Null}" SeparatorsPaint="{x:Null}"/>
                 </lvc:CartesianChart.XAxes>
                 <lvc:CartesianChart.YAxes>
-                    <lvcskia:Axis LabelsPaint="{x:Null}" SeparatorsPaint="{x:Null}"/>
+                    <lvcskia:Axis LabelsPaint="{x:Null}" SeparatorsPaint="{x:Null}" MinLimit="0"/>
                 </lvc:CartesianChart.YAxes>
             </lvc:CartesianChart>
         </Border>
