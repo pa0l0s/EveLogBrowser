@@ -1,6 +1,7 @@
 // src/EveLogBrowser/Parsing/LogWatcher.cs
 using System.IO;
 using System.Text;
+using System.Timers;
 
 namespace EveLogBrowser.Parsing;
 
@@ -9,6 +10,7 @@ public sealed class LogWatcher : IDisposable
     private readonly string _filePath;
     private readonly object _lock = new();
     private FileSystemWatcher? _watcher;
+    private System.Timers.Timer? _pollTimer;
     private long _lastPosition;
     private Encoding _encoding = Encoding.UTF8;
     private const int MaxLinesPerBatch = 100;
@@ -26,7 +28,7 @@ public sealed class LogWatcher : IDisposable
     public void Start()
     {
         _watcher?.Dispose();
-        _watcher = null;
+        _pollTimer?.Dispose();
 
         // Detect encoding from BOM, then seek to end for live-tail
         if (File.Exists(_filePath))
@@ -44,9 +46,18 @@ public sealed class LogWatcher : IDisposable
             EnableRaisingEvents = true
         };
         _watcher.Changed += OnFileChanged;
+
+        // Polling fallback: FSW can miss events when EVE writes buffered output
+        _pollTimer = new System.Timers.Timer(1000) { AutoReset = true };
+        _pollTimer.Elapsed += OnPollTick;
+        _pollTimer.Start();
     }
 
-    private void OnFileChanged(object sender, FileSystemEventArgs e)
+    private void OnPollTick(object? sender, ElapsedEventArgs e) => TryReadAndFire();
+
+    private void OnFileChanged(object sender, FileSystemEventArgs e) => TryReadAndFire();
+
+    private void TryReadAndFire()
     {
         try
         {
@@ -54,16 +65,12 @@ public sealed class LogWatcher : IDisposable
             lock (_lock) { lines = ReadNewLines(); }
             if (lines.Count == 0) return;
 
-            // Check for new login block in the batch
             if (SessionDetector.IsNewLoginBlock(lines))
                 NewLoginDetected?.Invoke(this, EventArgs.Empty);
 
             LinesReceived?.Invoke(this, lines);
         }
-        catch (IOException)
-        {
-            // File temporarily locked by EVE — will retry on next Changed event
-        }
+        catch (IOException) { }
     }
 
     private List<string> ReadNewLines()
@@ -72,8 +79,10 @@ public sealed class LogWatcher : IDisposable
 
         using var stream = new FileStream(
             _filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        stream.Seek(_lastPosition, SeekOrigin.Begin);
 
+        if (stream.Length <= _lastPosition) return lines;
+
+        stream.Seek(_lastPosition, SeekOrigin.Begin);
         using var reader = new StreamReader(stream, _encoding, detectEncodingFromByteOrderMarks: false);
 
         while (lines.Count < MaxLinesPerBatch)
@@ -99,5 +108,6 @@ public sealed class LogWatcher : IDisposable
     public void Dispose()
     {
         _watcher?.Dispose();
+        _pollTimer?.Dispose();
     }
 }
