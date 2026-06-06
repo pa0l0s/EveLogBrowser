@@ -1,0 +1,29 @@
+// src/EveLogBrowser/Models/LogLine.cs
+namespace EveLogBrowser.Models;
+
+public abstract record LogLine(DateTime Timestamp);
+
+public record DamageDealtLine(
+    DateTime Timestamp,
+    string WeaponName,
+    string TargetName,
+    int Amount,
+    DamageType DamageType) : LogLine(Timestamp);
+
+public record DamageTakenLine(
+    DateTime Timestamp,
+    string AttackerName,
+    int Amount,
+    DamageType DamageType) : LogLine(Timestamp);
+
+public record SystemChangeLine(
+    DateTime Timestamp,
+    string SystemName) : LogLine(Timestamp);
+
+public record LoginLine(
+    DateTime Timestamp,
+    string CharacterName) : LogLine(Timestamp);
+
+public record NotificationLine(
+    DateTime Timestamp,
+    string Message) : LogLine(Timestamp);
