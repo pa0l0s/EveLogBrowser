@@ -15,15 +15,10 @@
         <!-- DPS Chart -->
         <Border Grid.Row="0" Style="{StaticResource PanelBorder}">
             <lvc:CartesianChart Series="{Binding Series}"
+                                XAxes="{Binding XAxes}"
+                                YAxes="{Binding YAxes}"
                                 AnimationsSpeed="00:00:00.150"
-                                Background="Transparent">
-                <lvc:CartesianChart.XAxes>
-                    <lvcskia:Axis LabelsPaint="{x:Null}" SeparatorsPaint="{x:Null}"/>
-                </lvc:CartesianChart.XAxes>
-                <lvc:CartesianChart.YAxes>
-                    <lvcskia:Axis LabelsPaint="{x:Null}" SeparatorsPaint="{x:Null}" MinLimit="0"/>
-                </lvc:CartesianChart.YAxes>
-            </lvc:CartesianChart>
+                                Background="Transparent"/>
         </Border>
 
         <!-- DEALT breakdown bar -->

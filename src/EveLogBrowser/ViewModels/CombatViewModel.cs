@@ -5,6 +5,7 @@ using EveLogBrowser.Models;
 using EveLogBrowser.Services;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
+using LiveChartsCore.Kernel.Sketches;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
@@ -19,6 +20,11 @@ public partial class CombatViewModel : ObservableObject
     private readonly ObservableCollection<DateTimePoint?> _taken = new();
 
     public ISeries[] Series { get; }
+
+    public ICartesianAxis[] XAxes { get; } =
+        [new Axis { LabelsPaint = null, SeparatorsPaint = null }];
+    public ICartesianAxis[] YAxes { get; } =
+        [new Axis { LabelsPaint = null, SeparatorsPaint = null, MinLimit = 0 }];
 
     [ObservableProperty] private int _totalDealt;
     [ObservableProperty] private int _totalTaken;
