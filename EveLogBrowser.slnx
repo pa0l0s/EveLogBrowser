@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EveLogBrowser/EveLogBrowser.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EveLogBrowser.Tests/EveLogBrowser.Tests.csproj" />
+  </Folder>
+</Solution>

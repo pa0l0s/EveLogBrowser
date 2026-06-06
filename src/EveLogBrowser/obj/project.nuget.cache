@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "dgSpecHash": "L9EcRE+Xclw=",
+  "success": true,
+  "projectFilePath": "D:\\Source\\claude\\EveOnlineLogBrowser\\src\\EveLogBrowser\\EveLogBrowser.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\pawel\\.nuget\\packages\\communitytoolkit.mvvm\\8.4.0\\communitytoolkit.mvvm.8.4.0.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\harfbuzzsharp\\7.3.0.2\\harfbuzzsharp.7.3.0.2.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\harfbuzzsharp.nativeassets.macos\\7.3.0.2\\harfbuzzsharp.nativeassets.macos.7.3.0.2.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\harfbuzzsharp.nativeassets.win32\\7.3.0.2\\harfbuzzsharp.nativeassets.win32.7.3.0.2.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\livechartscore\\2.0.0-rc3\\livechartscore.2.0.0-rc3.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\livechartscore.skiasharpview\\2.0.0-rc3\\livechartscore.skiasharpview.2.0.0-rc3.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\livechartscore.skiasharpview.wpf\\2.0.0-rc3\\livechartscore.skiasharpview.wpf.2.0.0-rc3.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\skiasharp\\2.88.8\\skiasharp.2.88.8.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\skiasharp.harfbuzz\\2.88.8\\skiasharp.harfbuzz.2.88.8.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\skiasharp.nativeassets.macos\\2.88.8\\skiasharp.nativeassets.macos.2.88.8.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\skiasharp.nativeassets.win32\\2.88.8\\skiasharp.nativeassets.win32.2.88.8.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\skiasharp.views.desktop.common\\2.88.8\\skiasharp.views.desktop.common.2.88.8.nupkg.sha512",
+    "C:\\Users\\pawel\\.nuget\\packages\\skiasharp.views.wpf\\2.88.8\\skiasharp.views.wpf.2.88.8.nupkg.sha512"
+  ],
+  "logs": []
+}
