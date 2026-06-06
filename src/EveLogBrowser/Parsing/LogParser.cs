@@ -52,7 +52,7 @@ public static class LogParser
         var taken = DamageTakenRegex.Match(body);
         if (taken.Success)
         {
-            var amount = int.Parse(taken.Groups[1].Value);
+            if (!int.TryParse(taken.Groups[1].Value, out var amount)) return null;
             var attacker = taken.Groups[2].Value;
             var module = taken.Groups[3].Value;
             return new DamageTakenLine(timestamp, attacker, amount, ExtractDamageType(module));
@@ -61,7 +61,7 @@ public static class LogParser
         var dealt = DamageDealtRegex.Match(body);
         if (dealt.Success)
         {
-            var amount = int.Parse(dealt.Groups[1].Value);
+            if (!int.TryParse(dealt.Groups[1].Value, out var amount)) return null;
             var target = dealt.Groups[2].Value;
             var module = dealt.Groups[3].Value;
             return new DamageDealtLine(timestamp, module, target, amount, ExtractDamageType(module));

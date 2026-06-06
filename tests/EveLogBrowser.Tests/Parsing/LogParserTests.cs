@@ -96,4 +96,11 @@ public class LogParserTests
         LogParser.ParseLine("").Should().BeNull();
         LogParser.ParseLine("   ").Should().BeNull();
     }
+
+    [Fact]
+    public void ParseLine_CombatLineWithUnrecognisedBody_ReturnsNull()
+    {
+        var line = "[ 2024.01.15 18:22:33 ] (combat) warp disruption field active";
+        LogParser.ParseLine(line).Should().BeNull();
+    }
 }
