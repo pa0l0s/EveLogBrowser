@@ -7,6 +7,7 @@ namespace EveLogBrowser.Parsing;
 public sealed class LogWatcher : IDisposable
 {
     private readonly string _filePath;
+    private readonly object _lock = new();
     private FileSystemWatcher? _watcher;
     private long _lastPosition;
     private const int MaxLinesPerBatch = 100;
@@ -23,6 +24,9 @@ public sealed class LogWatcher : IDisposable
 
     public void Start()
     {
+        _watcher?.Dispose();
+        _watcher = null;
+
         // Seek to end so we only read new lines (not entire history)
         if (File.Exists(_filePath))
             _lastPosition = new FileInfo(_filePath).Length;
@@ -42,7 +46,8 @@ public sealed class LogWatcher : IDisposable
     {
         try
         {
-            var lines = ReadNewLines();
+            List<string> lines;
+            lock (_lock) { lines = ReadNewLines(); }
             if (lines.Count == 0) return;
 
             // Check for new login block in the batch
@@ -75,7 +80,7 @@ public sealed class LogWatcher : IDisposable
             stream.Seek(_lastPosition, SeekOrigin.Begin);
         }
 
-        using var reader = new StreamReader(stream, encoding, detectEncodingFromByteOrderMarks: true);
+        using var reader = new StreamReader(stream, encoding, detectEncodingFromByteOrderMarks: false);
 
         while (lines.Count < MaxLinesPerBatch)
         {
