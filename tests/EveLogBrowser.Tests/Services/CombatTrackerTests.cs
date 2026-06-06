@@ -62,6 +62,7 @@ public class CombatTrackerTests
         tracker.Reset();
         tracker.GetTotalTaken().Should().Be(0);
         tracker.GetTotalDealt().Should().Be(0);
+        tracker.GetAttackersSortedByDamage().Should().BeEmpty();
     }
 
     [Fact]
@@ -70,10 +71,10 @@ public class CombatTrackerTests
         var tracker = new CombatTracker("Char");
         tracker.ProcessLine(new DamageTakenLine(DateTime.UtcNow, "Bob", 300, DamageType.Kinetic));
         tracker.ProcessLine(new DamageTakenLine(DateTime.UtcNow, "Alice", 500, DamageType.EM));
-        tracker.ProcessLine(new DamageTakenLine(DateTime.UtcNow, "Bob", 200, DamageType.Thermal));
+        tracker.ProcessLine(new DamageTakenLine(DateTime.UtcNow, "Bob", 201, DamageType.Thermal));
         var attackers = tracker.GetAttackersSortedByDamage();
         attackers[0].Name.Should().Be("Bob");
-        attackers[0].TotalDamage.Should().Be(500);
+        attackers[0].TotalDamage.Should().Be(501);
         attackers[1].Name.Should().Be("Alice");
     }
 
