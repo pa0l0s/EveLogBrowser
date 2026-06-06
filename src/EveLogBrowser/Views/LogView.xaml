@@ -1,0 +1,19 @@
+<!-- src/EveLogBrowser/Views/LogView.xaml -->
+<UserControl x:Class="EveLogBrowser.Views.LogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <Border Style="{StaticResource PanelBorder}" Margin="8">
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto"
+                      ScrollChanged="Scroller_ScrollChanged">
+            <ItemsControl ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11"
+                                   Foreground="{StaticResource BrushText}" TextWrapping="NoWrap"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Border>
+</UserControl>

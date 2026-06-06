@@ -17,7 +17,7 @@ public class MainViewModel
         TopStrip = new TopStripViewModel(App.Settings);
         Combat   = new CombatViewModel(App.ClientManager);
         Pilots   = new PilotsViewModel(App.ClientManager);
-        Log      = new LogViewModel(App.ClientManager);
+        Log      = new LogViewModel();
         Alerts   = new AlertsViewModel(App.NotificationService);
     }
 }

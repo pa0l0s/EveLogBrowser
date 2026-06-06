@@ -1,10 +1,45 @@
 // src/EveLogBrowser/ViewModels/PilotsViewModel.cs
-// STUB — full implementation in Task 14
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Windows;
+using CommunityToolkit.Mvvm.Input;
+using EveLogBrowser.Models;
 using EveLogBrowser.Services;
 
 namespace EveLogBrowser.ViewModels;
 
-public class PilotsViewModel
+public partial class PilotsViewModel
 {
-    public PilotsViewModel(ClientManager cm) { }
+    public ObservableCollection<AttackerRecord> Attackers { get; } = new();
+
+    private CombatTracker? _tracker;
+
+    public PilotsViewModel(ClientManager clientManager)
+    {
+        clientManager.ClientAdded += (_, tracker) =>
+        {
+            _tracker = tracker;
+            tracker.TakenHit += (_, _) => RefreshList();
+            tracker.SessionReset += (_, _) =>
+                Application.Current.Dispatcher.BeginInvoke(Attackers.Clear);
+        };
+    }
+
+    private void RefreshList()
+    {
+        if (_tracker == null) return;
+        Application.Current.Dispatcher.BeginInvoke(() =>
+        {
+            Attackers.Clear();
+            foreach (var a in _tracker.GetAttackersSortedByDamage())
+                Attackers.Add(a);
+        });
+    }
+
+    [RelayCommand]
+    private void OpenZKillboard(string name)
+    {
+        var url = $"https://zkillboard.com/search/{Uri.EscapeDataString(name)}/";
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+    }
 }
