@@ -1,4 +1,3 @@
-// src/EveLogBrowser/Services/ClientManager.cs
 using System.IO;
 using EveLogBrowser.Parsing;
 
@@ -10,9 +9,10 @@ public sealed class ClientManager : IDisposable
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             "EVE", "logs", "Gamelogs");
 
+    private readonly object _clientsLock = new();
     private readonly Dictionary<string, (CombatTracker tracker, LogWatcher watcher)> _clients = new();
     private readonly System.Timers.Timer _pollTimer;
-    private FileSystemWatcher? _dirWatcher;
+    private volatile FileSystemWatcher? _dirWatcher;
 
     public event EventHandler<CombatTracker>? ClientAdded;
     public bool LogDirectoryExists => Directory.Exists(LogDirectory);
@@ -27,16 +27,17 @@ public sealed class ClientManager : IDisposable
     {
         if (!LogDirectoryExists)
         {
-            _pollTimer.Start(); // Poll until directory appears
+            _pollTimer.Start();
             return;
         }
 
         ScanForNewFiles();
-        WatchDirectory();
     }
 
     private void WatchDirectory()
     {
+        if (_dirWatcher != null) return;
+
         _dirWatcher = new FileSystemWatcher(LogDirectory, "*.txt")
         {
             EnableRaisingEvents = true
@@ -49,7 +50,7 @@ public sealed class ClientManager : IDisposable
         if (!LogDirectoryExists) return;
 
         _pollTimer.Stop();
-        if (_dirWatcher == null) WatchDirectory();
+        WatchDirectory();
 
         var cutoff = DateTime.Now - TimeSpan.FromHours(24);
         var files = Directory.GetFiles(LogDirectory, "*.txt")
@@ -66,10 +67,18 @@ public sealed class ClientManager : IDisposable
             var headerLines = ReadHeaderLines(filePath);
             if (!SessionDetector.TryExtractCharacterName(headerLines, out var name) || name == null)
                 return;
-            if (_clients.ContainsKey(name)) return;
 
-            var tracker = new CombatTracker(name);
-            var watcher = new LogWatcher(filePath);
+            CombatTracker tracker;
+            LogWatcher watcher;
+
+            lock (_clientsLock)
+            {
+                if (_clients.ContainsKey(name)) return;
+
+                tracker = new CombatTracker(name);
+                watcher = new LogWatcher(filePath);
+                _clients[name] = (tracker, watcher);
+            }
 
             watcher.LinesReceived += (_, lines) =>
             {
@@ -83,10 +92,9 @@ public sealed class ClientManager : IDisposable
 
             watcher.NewLoginDetected += (_, _) =>
             {
-                // Notify tracker — auto-reset is handled at VM layer based on settings
+                // Auto-reset is handled at VM layer based on settings
             };
 
-            _clients[name] = (tracker, watcher);
             watcher.Start();
             ClientAdded?.Invoke(this, tracker);
         }
@@ -106,8 +114,11 @@ public sealed class ClientManager : IDisposable
         return lines.ToArray();
     }
 
-    public IReadOnlyList<CombatTracker> GetAllTrackers() =>
-        _clients.Values.Select(c => c.tracker).ToList();
+    public IReadOnlyList<CombatTracker> GetAllTrackers()
+    {
+        lock (_clientsLock)
+            return _clients.Values.Select(c => c.tracker).ToList();
+    }
 
     public void Dispose()
     {
