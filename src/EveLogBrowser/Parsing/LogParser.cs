@@ -22,6 +22,10 @@ public static class LogParser
     private static readonly Regex DamageDealtRegex =
         new(@"^(\d+) to (.+?) - (.+)$", RegexOptions.Compiled);
 
+    // "Jumping from Korama to Malkalen"
+    private static readonly Regex JumpRegex =
+        new(@"^Jumping from .+ to (.+)$", RegexOptions.Compiled);
+
     public static string StripHtml(string input) =>
         HtmlTagRegex.Replace(input, string.Empty).Trim();
 
@@ -35,16 +39,19 @@ public static class LogParser
 
         var timestamp = DateTime.ParseExact(
             lineMatch.Groups[1].Value, "yyyy.MM.dd HH:mm:ss",
-            System.Globalization.CultureInfo.InvariantCulture);
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal);
         var category = lineMatch.Groups[2].Value;
         var body = lineMatch.Groups[3].Value.Trim();
 
-        return category switch
-        {
-            "combat" => ParseCombat(timestamp, body),
-            "notify" => new NotificationLine(timestamp, body),
-            _ => new NotificationLine(timestamp, body)
-        };
+        if (category == "combat")
+            return ParseCombat(timestamp, body);
+
+        var jump = JumpRegex.Match(body);
+        if (jump.Success)
+            return new SystemChangeLine(timestamp, jump.Groups[1].Value);
+
+        return new NotificationLine(timestamp, body);
     }
 
     private static LogLine? ParseCombat(DateTime timestamp, string body)
@@ -54,8 +61,9 @@ public static class LogParser
         {
             if (!int.TryParse(taken.Groups[1].Value, out var amount)) return null;
             var attacker = taken.Groups[2].Value;
-            var module = taken.Groups[3].Value;
-            return new DamageTakenLine(timestamp, attacker, amount, ExtractDamageType(module));
+            // "Acolyte I - Glances Off" → weapon = "Acolyte I", hit quality is discarded
+            var weaponName = taken.Groups[3].Value.Split(" - ")[0].Trim();
+            return new DamageTakenLine(timestamp, attacker, weaponName, amount, ExtractDamageType(weaponName));
         }
 
         var dealt = DamageDealtRegex.Match(body);

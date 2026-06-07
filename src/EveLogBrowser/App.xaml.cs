@@ -12,6 +12,7 @@ public partial class App : Application
     public static ClientManager ClientManager { get; private set; } = null!;
     public static NotificationService NotificationService { get; private set; } = null!;
     public static SettingsViewModel Settings { get; private set; } = null!;
+    public static DroneDatabase DroneDatabase { get; private set; } = null!;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -26,6 +27,8 @@ public partial class App : Application
 
         NotificationService = new NotificationService();
         ClientManager = new ClientManager();
+        DroneDatabase = new DroneDatabase();
+        DroneDatabase.LoadInBackground();
 
         // Wire notifications through ClientManager
         ClientManager.ClientAdded += (_, tracker) =>

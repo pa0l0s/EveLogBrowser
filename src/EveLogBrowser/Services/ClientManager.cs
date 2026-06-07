@@ -55,7 +55,8 @@ public sealed class ClientManager : IDisposable
 
         var cutoff = DateTime.Now - TimeSpan.FromHours(24);
         var files = Directory.GetFiles(LogDirectory, "*.txt")
-            .Where(f => File.GetLastWriteTime(f) >= cutoff);
+            .Where(f => File.GetLastWriteTime(f) >= cutoff)
+            .OrderByDescending(f => File.GetLastWriteTime(f)); // newest first so active file wins per character
 
         foreach (var file in files)
             TryAddFile(file);
@@ -71,15 +72,31 @@ public sealed class ClientManager : IDisposable
 
             CombatTracker tracker;
             LogWatcher watcher;
+            LogWatcher? oldWatcher = null;
+            bool isNew;
 
             lock (_clientsLock)
             {
-                if (_clients.ContainsKey(name)) return;
+                if (_clients.TryGetValue(name, out var existing))
+                {
+                    // Keep existing watcher unless the new file is strictly newer (new game session)
+                    if (File.GetLastWriteTime(filePath) <= File.GetLastWriteTime(existing.watcher.FilePath))
+                        return;
+                    oldWatcher = existing.watcher;
+                    tracker = existing.tracker;
+                    isNew = false;
+                }
+                else
+                {
+                    tracker = new CombatTracker(name);
+                    isNew = true;
+                }
 
-                tracker = new CombatTracker(name);
                 watcher = new LogWatcher(filePath);
                 _clients[name] = (tracker, watcher);
             }
+
+            oldWatcher?.Dispose();
 
             watcher.LinesReceived += (_, lines) =>
             {
@@ -102,7 +119,8 @@ public sealed class ClientManager : IDisposable
             };
 
             watcher.Start();
-            ClientAdded?.Invoke(this, tracker);
+            if (isNew)
+                ClientAdded?.Invoke(this, tracker);
         }
         catch (IOException) { /* File locked — skip */ }
     }

@@ -16,13 +16,17 @@ public partial class PilotsViewModel
 
     public PilotsViewModel(ClientManager clientManager)
     {
-        clientManager.ClientAdded += (_, tracker) =>
-        {
-            _tracker = tracker;
-            tracker.TakenHit += (_, _) => RefreshList();
-            tracker.SessionReset += (_, _) =>
-                Application.Current.Dispatcher.BeginInvoke(Attackers.Clear);
-        };
+        clientManager.ClientAdded += (_, tracker) => AttachTracker(tracker);
+        foreach (var tracker in clientManager.GetAllTrackers())
+            AttachTracker(tracker);
+    }
+
+    private void AttachTracker(CombatTracker tracker)
+    {
+        _tracker = tracker;
+        tracker.TakenHit += (_, _) => RefreshList();
+        tracker.SessionReset += (_, _) =>
+            Application.Current.Dispatcher.BeginInvoke(Attackers.Clear);
     }
 
     private void RefreshList()

@@ -13,6 +13,7 @@ public record DamageDealtLine(
 public record DamageTakenLine(
     DateTime Timestamp,
     string AttackerName,
+    string WeaponName,
     int Amount,
     DamageType DamageType) : LogLine(Timestamp);
 

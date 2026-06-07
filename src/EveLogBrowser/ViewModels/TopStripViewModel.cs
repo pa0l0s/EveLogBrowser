@@ -20,6 +20,8 @@ public partial class TopStripViewModel : ObservableObject
     [ObservableProperty] private string _currentSystem = "Unknown";
     [ObservableProperty] private int _dealtDps;
     [ObservableProperty] private int _takenDps;
+    [ObservableProperty] private int _avgDealtDps;
+    [ObservableProperty] private int _avgTakenDps;
     [ObservableProperty] private bool _settingsOpen;
     [ObservableProperty] private bool _logDirectoryMissing;
 
@@ -35,18 +37,23 @@ public partial class TopStripViewModel : ObservableObject
         _dpsTimer.Tick += OnDpsTick;
         _dpsTimer.Start();
 
-        App.ClientManager.ClientAdded += (_, tracker) =>
-        {
-            Application.Current.Dispatcher.InvokeAsync(() =>
-            {
-                if (!Characters.Contains(tracker.CharacterName))
-                    Characters.Add(tracker.CharacterName);
-                if (SelectedCharacter == null)
-                    SelectedCharacter = tracker.CharacterName;
-            });
-        };
+        App.ClientManager.ClientAdded += (_, tracker) => AddCharacter(tracker.CharacterName);
+
+        foreach (var tracker in App.ClientManager.GetAllTrackers())
+            AddCharacter(tracker.CharacterName);
 
         LogDirectoryMissing = !App.ClientManager.LogDirectoryExists;
+    }
+
+    private void AddCharacter(string name)
+    {
+        Application.Current.Dispatcher.InvokeAsync(() =>
+        {
+            if (!Characters.Contains(name))
+                Characters.Add(name);
+            if (SelectedCharacter == null)
+                SelectedCharacter = name;
+        });
     }
 
     partial void OnSelectedCharacterChanged(string? value)
@@ -59,8 +66,10 @@ public partial class TopStripViewModel : ObservableObject
     private void OnDpsTick(object? sender, EventArgs e)
     {
         if (_activeTracker == null) return;
-        DealtDps = _activeTracker.GetRollingDealtDps();
-        TakenDps = _activeTracker.GetRollingTakenDps();
+        DealtDps    = _activeTracker.GetRollingDealtDps();
+        TakenDps    = _activeTracker.GetRollingTakenDps();
+        AvgDealtDps = _activeTracker.GetAvgDealtDps();
+        AvgTakenDps = _activeTracker.GetAvgTakenDps();
         CurrentSystem = _activeTracker.CurrentSystem;
     }
 

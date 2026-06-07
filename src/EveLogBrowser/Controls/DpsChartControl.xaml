@@ -1,0 +1,5 @@
+<UserControl x:Class="EveLogBrowser.Controls.DpsChartControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Canvas x:Name="ChartCanvas" Background="Transparent" ClipToBounds="True"/>
+</UserControl>

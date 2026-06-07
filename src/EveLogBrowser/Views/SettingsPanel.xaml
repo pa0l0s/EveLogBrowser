@@ -30,6 +30,34 @@
                     IsEnabled="{Binding ShowToastNotifications}"
                     Margin="0,0,0,16"/>
 
+            <!-- Chart window -->
+            <TextBlock Text="{Binding ChartWindowMinutes, StringFormat='Chart window: {0} min'}"
+                       Margin="0,0,0,4"/>
+            <Slider Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                    Value="{Binding ChartWindowMinutes}"
+                    Margin="0,0,0,10"/>
+
+            <!-- Chart period (bucket size) -->
+            <TextBlock Text="{Binding ChartPeriodSeconds, StringFormat='Bar period: {0} sec'}"
+                       Margin="0,0,0,4"/>
+            <Slider Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                    Value="{Binding ChartPeriodSeconds}"
+                    Margin="0,0,0,16"/>
+
+            <!-- Always on top -->
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock Text="Always on top" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                <CheckBox DockPanel.Dock="Right" IsChecked="{Binding AlwaysOnTop}"
+                          HorizontalAlignment="Right"/>
+            </DockPanel>
+
+            <!-- Window opacity -->
+            <TextBlock Text="{Binding WindowOpacity, StringFormat='Window opacity: {0:P0}'}"
+                       Margin="0,0,0,4"/>
+            <Slider Minimum="0.1" Maximum="1.0" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                    Value="{Binding WindowOpacity}"
+                    Margin="0,0,0,16"/>
+
             <!-- Save button -->
             <Button Style="{StaticResource IconButton}" Content="Save settings" HorizontalAlignment="Stretch"
                     Click="SaveButton_Click"/>

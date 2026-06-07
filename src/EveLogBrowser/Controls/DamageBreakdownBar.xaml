@@ -10,18 +10,20 @@
                 <ColumnDefinition Width="{Binding ThermalProportion, ElementName=Root}"/>
                 <ColumnDefinition Width="{Binding KineticProportion, ElementName=Root}"/>
                 <ColumnDefinition Width="{Binding ExplosiveProportion, ElementName=Root}"/>
+                <ColumnDefinition Width="{Binding UnknownProportion, ElementName=Root}"/>
             </Grid.ColumnDefinitions>
             <Rectangle Grid.Column="0" Fill="{StaticResource BrushEM}"/>
             <Rectangle Grid.Column="1" Fill="{StaticResource BrushThermal}"/>
             <Rectangle Grid.Column="2" Fill="{StaticResource BrushKinetic}"/>
             <Rectangle Grid.Column="3" Fill="{StaticResource BrushExplosive}"/>
+            <Rectangle Grid.Column="4" Fill="{StaticResource BrushDealt}"/>
         </Grid>
         <!-- Labels -->
         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-            <TextBlock Text="{Binding EMLabel,     ElementName=Root}" Foreground="{StaticResource BrushEM}"      FontSize="9" Margin="0,0,6,0"/>
-            <TextBlock Text="{Binding ThermalLabel, ElementName=Root}" Foreground="{StaticResource BrushThermal}" FontSize="9" Margin="0,0,6,0"/>
-            <TextBlock Text="{Binding KineticLabel, ElementName=Root}" Foreground="{StaticResource BrushKinetic}" FontSize="9" Margin="0,0,6,0"/>
-            <TextBlock Text="{Binding ExplosiveLabel,ElementName=Root}" Foreground="{StaticResource BrushExplosive}" FontSize="9"/>
+            <TextBlock Text="{Binding EMLabel,      ElementName=Root}" Foreground="{StaticResource BrushEM}"       FontSize="9" Margin="0,0,6,0"/>
+            <TextBlock Text="{Binding ThermalLabel,  ElementName=Root}" Foreground="{StaticResource BrushThermal}"  FontSize="9" Margin="0,0,6,0"/>
+            <TextBlock Text="{Binding KineticLabel,  ElementName=Root}" Foreground="{StaticResource BrushKinetic}"  FontSize="9" Margin="0,0,6,0"/>
+            <TextBlock Text="{Binding ExplosiveLabel, ElementName=Root}" Foreground="{StaticResource BrushExplosive}" FontSize="9"/>
         </StackPanel>
     </StackPanel>
 </UserControl>

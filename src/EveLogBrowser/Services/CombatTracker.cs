@@ -35,7 +35,7 @@ public class CombatTracker
                     }
                     rec.AddHit(taken.Amount, taken.DamageType);
                 }
-                TakenHit?.Invoke(this, new DamageChartPoint(taken.Timestamp, taken.Amount, taken.DamageType));
+                TakenHit?.Invoke(this, new DamageChartPoint(taken.Timestamp, taken.Amount, taken.DamageType, taken.AttackerName, taken.WeaponName));
                 break;
 
             case DamageDealtLine dealt:
@@ -67,6 +67,26 @@ public class CombatTracker
     public int GetTotalDealtByType(DamageType type)
     {
         lock (_lock) return _dealt.Where(d => d.DamageType == type).Sum(d => d.Amount);
+    }
+
+    public int GetAvgDealtDps()
+    {
+        lock (_lock)
+        {
+            if (_dealt.Count == 0) return 0;
+            var elapsed = Math.Max(1.0, (DateTime.UtcNow - _dealt[0].Timestamp).TotalSeconds);
+            return (int)(_dealt.Sum(d => d.Amount) / elapsed);
+        }
+    }
+
+    public int GetAvgTakenDps()
+    {
+        lock (_lock)
+        {
+            if (_taken.Count == 0) return 0;
+            var elapsed = Math.Max(1.0, (DateTime.UtcNow - _taken[0].Timestamp).TotalSeconds);
+            return (int)(_taken.Sum(t => t.Amount) / elapsed);
+        }
     }
 
     public int GetRollingDealtDps()

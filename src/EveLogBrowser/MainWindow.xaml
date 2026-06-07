@@ -3,11 +3,20 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:EveLogBrowser.Views"
         xmlns:ctrl="clr-namespace:EveLogBrowser.Controls"
-        Title="EVE Log Browser" Height="700" Width="1100" MinHeight="500" MinWidth="700">
+        Title="EVE Log Browser" Height="700" Width="1100" MinHeight="500" MinWidth="700"
+        Topmost="{Binding Settings.AlwaysOnTop}"
+        Opacity="{Binding Settings.WindowOpacity}"
+        AllowsTransparency="True" WindowStyle="None" Background="Transparent">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="32" ResizeBorderThickness="6"
+                      GlassFrameThickness="0" CornerRadius="0"/>
+    </WindowChrome.WindowChrome>
+    <Border Background="{StaticResource BrushBackground}"
+            BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="40"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -33,6 +42,9 @@
                 <TabItem Header="&#x1F465; Pilots">
                     <views:PilotsView DataContext="{Binding Pilots}"/>
                 </TabItem>
+                <TabItem Header="&#x1F916; Drones">
+                    <views:DronesView DataContext="{Binding Drones}"/>
+                </TabItem>
                 <TabItem Header="&#x1F4DC; Log">
                     <views:LogView DataContext="{Binding Log}"/>
                 </TabItem>
@@ -57,4 +69,5 @@
                             Panel.ZIndex="20"/>
         </Grid>
     </Grid>
+    </Border>
 </Window>
