@@ -55,12 +55,11 @@ public partial class CombatViewModel : ObservableObject
 
     private void PruneWindow()
     {
-        var min = DateTime.UtcNow - TimeSpan.FromMinutes(App.Settings.ChartWindowMinutes);
-        bool pd = false, pt = false;
-        while (DealtBars.Count > 0 && DealtBars[0]?.DateTime < min) { DealtBars.RemoveAt(0); pd = true; }
-        while (TakenBars.Count > 0 && TakenBars[0]?.DateTime < min) { TakenBars.RemoveAt(0); pt = true; }
-        if (pd) RebuildAvg(DealtBars, DealtAvg, App.Settings.ChartPeriodSeconds);
-        if (pt) RebuildAvg(TakenBars, TakenAvg, App.Settings.ChartPeriodSeconds);
+        // Retain 60 minutes so the chart can scroll back through history.
+        // Avg collections are rebuilt on every incoming point, so no rebuild needed here.
+        var min = DateTime.UtcNow - TimeSpan.FromMinutes(60);
+        while (DealtBars.Count > 0 && DealtBars[0]?.DateTime < min) DealtBars.RemoveAt(0);
+        while (TakenBars.Count > 0 && TakenBars[0]?.DateTime < min) TakenBars.RemoveAt(0);
     }
 
     private void OnNewDealtPoint(DamageChartPoint p)
