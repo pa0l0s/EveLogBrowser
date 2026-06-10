@@ -22,6 +22,18 @@ public static class LogParser
     private static readonly Regex DamageDealtRegex =
         new(@"^(\d+) to (.+?) - (.+)$", RegexOptions.Compiled);
 
+    // "Warp scramble attempt from  Hyperion [TRX26]  [Eddik] - to you!"
+    private static readonly Regex EwarRegex =
+        new(@"^(.+) attempt from .+\[([^\]]+)\] - to you!$", RegexOptions.Compiled);
+
+    // "468 remote shield boosted by  Loki [CHUJI] [CHUJI]  [Pilot] - - Module"
+    private static readonly Regex LogiShieldRegex =
+        new(@"^(\d+) remote shield boosted by .+\[([^\]]+)\] - - (.+)$", RegexOptions.Compiled);
+    private static readonly Regex LogiArmorRegex =
+        new(@"^(\d+) remote armor repaired by .+\[([^\]]+)\] - - (.+)$", RegexOptions.Compiled);
+    private static readonly Regex LogiCapRegex =
+        new(@"^(\d+) energy transferred by .+\[([^\]]+)\] - - (.+)$", RegexOptions.Compiled);
+
     // "Jumping from Korama to Malkalen"
     private static readonly Regex JumpRegex =
         new(@"^Jumping from .+ to (.+)$", RegexOptions.Compiled);
@@ -56,6 +68,23 @@ public static class LogParser
 
     private static LogLine? ParseCombat(DateTime timestamp, string body)
     {
+        // EWAR "to you!" must be checked before damage-taken since both can start with digits
+        var ewar = EwarRegex.Match(body);
+        if (ewar.Success)
+            return new EwarLine(timestamp, ewar.Groups[2].Value.Trim(), ewar.Groups[1].Value.Trim());
+
+        var shield = LogiShieldRegex.Match(body);
+        if (shield.Success && int.TryParse(shield.Groups[1].Value, out var shAmt))
+            return new LogiLine(timestamp, shield.Groups[2].Value.Trim(), shield.Groups[3].Value.Trim(), shAmt, LogiType.Shield);
+
+        var armor = LogiArmorRegex.Match(body);
+        if (armor.Success && int.TryParse(armor.Groups[1].Value, out var arAmt))
+            return new LogiLine(timestamp, armor.Groups[2].Value.Trim(), armor.Groups[3].Value.Trim(), arAmt, LogiType.Armor);
+
+        var cap = LogiCapRegex.Match(body);
+        if (cap.Success && int.TryParse(cap.Groups[1].Value, out var capAmt))
+            return new LogiLine(timestamp, cap.Groups[2].Value.Trim(), cap.Groups[3].Value.Trim(), capAmt, LogiType.Capacitor);
+
         var taken = DamageTakenRegex.Match(body);
         if (taken.Success)
         {

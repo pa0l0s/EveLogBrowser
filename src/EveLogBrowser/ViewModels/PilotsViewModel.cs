@@ -12,8 +12,6 @@ public partial class PilotsViewModel
 {
     public ObservableCollection<AttackerRecord> Attackers { get; } = new();
 
-    private CombatTracker? _tracker;
-
     public PilotsViewModel(ClientManager clientManager)
     {
         clientManager.ClientAdded += (_, tracker) => AttachTracker(tracker);
@@ -23,16 +21,14 @@ public partial class PilotsViewModel
 
     private void AttachTracker(CombatTracker tracker)
     {
-        _tracker = tracker;
-        tracker.TakenHit += (_, _) => RefreshList();
-        tracker.SessionReset += (_, _) =>
+        tracker.TakenHit      += (_, _) => RefreshList(tracker);
+        tracker.EnemyDetected += (_, _) => RefreshList(tracker);
+        tracker.SessionReset  += (_, _) =>
             Application.Current.Dispatcher.BeginInvoke(Attackers.Clear);
     }
 
-    private void RefreshList()
+    private void RefreshList(CombatTracker tracker)
     {
-        var tracker = _tracker;
-        if (tracker == null) return;
         Application.Current.Dispatcher.BeginInvoke(() =>
         {
             Attackers.Clear();

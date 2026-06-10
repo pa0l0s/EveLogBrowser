@@ -45,6 +45,9 @@
                 <TabItem Header="&#x1F916; Drones">
                     <views:DronesView DataContext="{Binding Drones}"/>
                 </TabItem>
+                <TabItem Header="&#x2695; Logi">
+                    <views:LogiView DataContext="{Binding Logi}"/>
+                </TabItem>
                 <TabItem Header="&#x1F4DC; Log">
                     <views:LogView DataContext="{Binding Log}"/>
                 </TabItem>

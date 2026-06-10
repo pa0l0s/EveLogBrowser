@@ -13,7 +13,7 @@ public sealed class LogWatcher : IDisposable
     private System.Timers.Timer? _pollTimer;
     private long _lastPosition;
     private Encoding _encoding = Encoding.UTF8;
-    private const int MaxLinesPerBatch = 100;
+    private const int ReadBufferBytes = 256 * 1024; // 256 KB per poll tick
 
     public event EventHandler<IReadOnlyList<string>>? LinesReceived;
     public event EventHandler? NewLoginDetected;
@@ -30,11 +30,11 @@ public sealed class LogWatcher : IDisposable
         _watcher?.Dispose();
         _pollTimer?.Dispose();
 
-        // Detect encoding from BOM, then seek to end for live-tail
+        // Detect encoding from BOM, then start from beginning to replay session history
         if (File.Exists(_filePath))
         {
             _encoding = DetectEncoding(_filePath);
-            _lastPosition = new FileInfo(_filePath).Length;
+            _lastPosition = 0;
         }
 
         var dir = Path.GetDirectoryName(_filePath)!;
@@ -75,7 +75,7 @@ public sealed class LogWatcher : IDisposable
 
     private List<string> ReadNewLines()
     {
-        var lines = new List<string>(MaxLinesPerBatch);
+        var lines = new List<string>();
 
         using var stream = new FileStream(
             _filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
@@ -88,7 +88,7 @@ public sealed class LogWatcher : IDisposable
         // Read raw bytes and decode manually so we only advance past COMPLETE lines.
         // StreamReader read-ahead can consume bytes from a partial line and leave
         // _lastPosition pointing past the start of that line on the next poll.
-        var toRead = (int)Math.Min(available, MaxLinesPerBatch * 512L);
+        var toRead = (int)Math.Min(available, ReadBufferBytes);
         var buffer = new byte[toRead];
         var bytesRead = stream.Read(buffer, 0, toRead);
         if (bytesRead == 0) return lines;
@@ -101,12 +101,13 @@ public sealed class LogWatcher : IDisposable
         var completeText = text[..(lastNewline + 1)];
         _lastPosition += _encoding.GetByteCount(completeText);
 
+        // Return ALL complete lines in the buffer — never drop any by capping the count.
+        // Position is advanced exactly by the bytes of lines we return, so nothing is lost.
         foreach (var rawLine in completeText.Split('\n'))
         {
             var trimmed = rawLine.TrimEnd('\r');
             if (!string.IsNullOrWhiteSpace(trimmed))
                 lines.Add(trimmed);
-            if (lines.Count >= MaxLinesPerBatch) break;
         }
 
         return lines;

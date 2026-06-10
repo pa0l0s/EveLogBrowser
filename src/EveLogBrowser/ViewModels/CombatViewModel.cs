@@ -4,8 +4,6 @@ using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EveLogBrowser.Models;
 using EveLogBrowser.Services;
-using LiveChartsCore.Defaults;
-
 namespace EveLogBrowser.ViewModels;
 
 public partial class CombatViewModel : ObservableObject

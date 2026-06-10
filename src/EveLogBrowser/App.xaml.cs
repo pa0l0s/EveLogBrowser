@@ -2,9 +2,6 @@
 using System.Windows;
 using EveLogBrowser.Services;
 using EveLogBrowser.ViewModels;
-using LiveChartsCore;
-using LiveChartsCore.SkiaSharpView;
-
 namespace EveLogBrowser;
 
 public partial class App : Application
@@ -17,10 +14,6 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-
-        LiveCharts.Configure(config => config
-            .AddSkiaSharp()
-            .AddDefaultMappers());
 
         Settings = new SettingsViewModel();
         Settings.Load();

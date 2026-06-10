@@ -8,6 +8,7 @@ public class CombatTracker
     private readonly object _lock = new();
     private readonly List<DamageTakenLine> _taken = new();
     private readonly List<DamageDealtLine> _dealt = new();
+    private readonly List<LogiLine> _logi = new();
     private readonly Dictionary<string, AttackerRecord> _attackers = new();
 
     public string CharacterName { get; }
@@ -16,31 +17,64 @@ public class CombatTracker
     // Events raised on the background thread — subscribers must dispatch to UI thread themselves
     public event EventHandler<DamageChartPoint>? DealtHit;
     public event EventHandler<DamageChartPoint>? TakenHit;
+    public event EventHandler<string>? EnemyDetected;   // pilot name
+    public event EventHandler<LogiLine>? LogiRepaired;
     public event EventHandler? SessionReset;
 
     public CombatTracker(string characterName) => CharacterName = characterName;
+
+    // Normalizes "Eddik[TRX26](Hyperion)" → "Eddik" so damage and EWAR entries for the same
+    // pilot share one dictionary slot even though the log formats differ.
+    private static string PilotKey(string rawName)
+    {
+        var idx = rawName.IndexOf('[');
+        return idx > 0 ? rawName[..idx].Trim() : rawName.Trim();
+    }
 
     public void ProcessLine(LogLine line)
     {
         switch (line)
         {
             case DamageTakenLine taken:
+            {
+                var key = PilotKey(taken.AttackerName);
                 lock (_lock)
                 {
                     _taken.Add(taken);
-                    if (!_attackers.TryGetValue(taken.AttackerName, out var rec))
+                    if (!_attackers.TryGetValue(key, out var rec))
                     {
                         rec = new AttackerRecord(taken.AttackerName);
-                        _attackers[taken.AttackerName] = rec;
+                        _attackers[key] = rec;
                     }
                     rec.AddHit(taken.Amount, taken.DamageType);
                 }
                 TakenHit?.Invoke(this, new DamageChartPoint(taken.Timestamp, taken.Amount, taken.DamageType, taken.AttackerName, taken.WeaponName));
                 break;
+            }
 
             case DamageDealtLine dealt:
                 lock (_lock) { _dealt.Add(dealt); }
                 DealtHit?.Invoke(this, new DamageChartPoint(dealt.Timestamp, dealt.Amount, dealt.DamageType));
+                break;
+
+            case EwarLine ewar:
+            {
+                var key = ewar.PilotName;
+                bool isNew;
+                lock (_lock)
+                {
+                    isNew = !_attackers.ContainsKey(key);
+                    if (isNew)
+                        _attackers[key] = new AttackerRecord(ewar.PilotName);
+                }
+                if (isNew)
+                    EnemyDetected?.Invoke(this, ewar.PilotName);
+                break;
+            }
+
+            case LogiLine logi:
+                lock (_lock) { _logi.Add(logi); }
+                LogiRepaired?.Invoke(this, logi);
                 break;
 
             case SystemChangeLine sys:
@@ -115,6 +149,7 @@ public class CombatTracker
         {
             _taken.Clear();
             _dealt.Clear();
+            _logi.Clear();
             _attackers.Clear();
         }
         SessionReset?.Invoke(this, EventArgs.Empty);

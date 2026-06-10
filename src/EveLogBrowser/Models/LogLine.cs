@@ -17,6 +17,20 @@ public record DamageTakenLine(
     int Amount,
     DamageType DamageType) : LogLine(Timestamp);
 
+public record EwarLine(
+    DateTime Timestamp,
+    string PilotName,
+    string EwarType) : LogLine(Timestamp);
+
+public enum LogiType { Shield, Armor, Capacitor }
+
+public record LogiLine(
+    DateTime Timestamp,
+    string PilotName,
+    string ModuleName,
+    int Amount,
+    LogiType LogiType) : LogLine(Timestamp);
+
 public record SystemChangeLine(
     DateTime Timestamp,
     string SystemName) : LogLine(Timestamp);
